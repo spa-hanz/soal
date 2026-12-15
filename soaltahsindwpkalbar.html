@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UJIAN TULIS DWP KALBAR</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+      margin: 0;
+      padding: 20px 14px 48px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-top: 6px solid #1e3a8a;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    .header-card h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: #1e3a8a;
+    }
+    .header-card p {
+      margin: 0;
+      color: #4b5563;
+      font-size: 14px;
+    }
+    .field-group {
+      margin-top: 14px;
+    }
+    .field-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+    .field-group input[type="text"] {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    .field-group input[type="text"]:focus {
+      outline: none;
+      border-color: #1e3a8a;
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+    }
+    .question-card {
+      border-top-width: 1px;
+      border-left: 4px solid transparent;
+    }
+    .question-card.correct-card {
+      border-left-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .question-card.wrong-card {
+      border-left-color: #dc2626;
+      background: #fef2f2;
+    }
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .question-text {
+      font-weight: bold;
+      font-size: 15px;
+      white-space: pre-line;
+    }
+    .points-badge {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .required-star {
+      color: #dc2626;
+      margin-left: 2px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      background: #ffffff;
+    }
+    .option-item:hover {
+      background: #f9fafb;
+      border-color: #93c5fd;
+    }
+    .option-item.option-correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      font-weight: bold;
+    }
+    .option-item.option-wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+      font-weight: bold;
+    }
+    .option-item input[type="radio"] {
+      margin: 0;
+      transform: scale(1.15);
+      cursor: pointer;
+    }
+    .feedback-note {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .feedback-note.correct {
+      color: #15803d;
+    }
+    .feedback-note.wrong {
+      color: #b91c1c;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button.btn-submit {
+      background: #1e3a8a;
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.btn-submit:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+    button.btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    button.btn-reset {
+      background: #fff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button.btn-reset:hover {
+      background: #f9fafb;
+    }
+    .result-box {
+      display: none;
+      background: #ffffff;
+      border: 2px solid #1e3a8a;
+      color: #111827;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+    .result-box.show {
+      display: block;
+    }
+    .result-box h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      color: #1e3a8a;
+    }
+    .score-highlight {
+      font-size: 28px;
+      font-weight: bold;
+      color: #15803d;
+      margin: 8px 0 12px;
+    }
+    .sync-status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #eff6ff;
+      color: #1e40af;
+    }
+    .sync-status.error {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .error-msg {
+      color: #dc2626;
+      font-size: 14px;
+      font-weight: bold;
+      display: none;
+    }
+    .error-msg.show {
+      display: block;
+    }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .history-card h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #1e3a8a;
+    }
+    button.btn-refresh {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.btn-refresh:hover {
+      background: #dbeafe;
+    }
+    .table-wrapper {
+      overflow-x: auto;
+    }
+    table.history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    table.history-table th,
+    table.history-table td {
+      border: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    table.history-table th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: bold;
+    }
+    table.history-table th.col-no,
+    table.history-table td.col-no {
+      width: 64px;
+      text-align: center;
+      font-weight: bold;
+    }
+    table.history-table tbody tr:nth-child(even) {
+      background: #f9fafb;
+    }
+    .empty-history {
+      color: #6b7280;
+      font-size: 14px;
+      margin: 0;
+    }
+    .error-history {
+      color: #b91c1c;
+      font-size: 14px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card header-card">
+      <h1>UJIAN TULIS DWP KALBAR</h1>
+      <p>Pilihlah jawaban yang benar!</p>
+
+      <div class="field-group">
+        <label for="nama">Nama<span class="required-star">*</span></label>
+        <input
+          type="text"
+          id="nama"
+          name="nama"
+          placeholder="Ketik nama lengkap..."
+          autocomplete="off"
+          required
+        />
+      </div>
+    </div>
+
+    <form id="quiz-form" class="container" style="gap: 16px;">
+      <div id="questions-container"></div>
+
+      <div id="error-msg" class="error-msg">
+        Mohon lengkapi nama dan jawab seluruh pertanyaan sebelum mengirim.
+      </div>
+
+      <div class="card actions">
+        <button type="submit" class="btn-submit" id="submit-btn">Kirim Jawaban</button>
+        <button type="reset" class="btn-reset" id="reset-btn">Kosongkan</button>
+      </div>
+    </form>
+
+    <div id="result-box" class="result-box">
+      <h2>Hasil Ujian</h2>
+      <div id="result-content"></div>
+    </div>
+
+    <div class="card history-card" id="history-card">
+      <div class="history-header">
+        <h2>Daftar Peserta Yang Telah Ujian</h2>
+        <button type="button" class="btn-refresh" id="refresh-history-btn">Muat Ulang</button>
+      </div>
+      <div id="history-container"></div>
+    </div>
+  </div>
+
+  <script>
+    // Ganti URL di bawah ini dengan URL Web App Google Apps Script Anda
+    const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwwydsiEasZT7nAjV_kCA-IcR73-mZwtGl1MjYIyNrJMkuU9ISXDccOj-xvWW6JTTob/exec";
+
+    const questions = [
+      {
+        text: "Dari Abu Hurairah r.a., ia berkata bahwa Rasulullah Saw. bersabda: “Tidak ada orang-orang yang berkumpul di salah satu rumah Allah untuk membaca dan mempelajari Al-Qur’an, kecuali mereka akan memperoleh ketentraman, ……., dikitari oleh para malaikat, dan nama mereka disebut-sebut oleh Allah di kalangan malaikat” (HR. Muslim dan At-Tirmidzi).",
+        points: 4,
+        options: ["Kebajikan", "Mendapat surga", "Diliputi rahmat", "Kedamaian"],
+        answer: "Diliputi rahmat"
+      },
+      {
+        text: "Mempelajari tajwid sebagai suatu ilmu pengetahuan hukumnya ...",
+        points: 4,
+        options: ["Fardu kifayah", "Fardu ‘ain", "Sunah", "Mubah"],
+        answer: "Fardu kifayah"
+      },
+      {
+        text: "Metode belajar Al-Qur'an kepada guru senior yang bersambung kepada Rasulullah, yang dilakukan secara bertatap muka, dikenal dengan istilah ...",
+        points: 4,
+        options: ["Talaqqi musyafahah", "Sanad", "Balaghah", "Qira'ah"],
+        answer: "Talaqqi musyafahah"
+      },
+      {
+        text: "Hukum membaca isti'adzah adalah ...",
+        points: 4,
+        options: ["Fardu kifayah", "Sunah", "Fardu ‘ain", "Haram"],
+        answer: "Sunah"
+      },
+      {
+        text: "Salah satu syarat menguasai pengucapan huruf hijaiyah yang benar adalah ...",
+        points: 4,
+        options: [
+          "Menghafal pengucapan huruf yang satu sifat",
+          "Memperhatikan penyebab keluarnya huruf",
+          "Belajar langsung dengan kaset atau video",
+          "Tidak terpengaruh dialek kedaerahan"
+        ],
+        answer: "Memperhatikan penyebab keluarnya huruf"
+      },
+      {
+        text: "Di bawah ini merupakan sifat-sifat huruf yang dimiliki oleh huruf shad ...",
+        points: 4,
+        options: [
+          "Al-Hams, Asy-Syiddah, Al-Ithbaq",
+          "Al-Hams, Asy-Syiddah, Al-Isti'la",
+          "Al-Hams, Ar-Rakhawah, Al-Isti'la",
+          "Asy-Syiddah, Ar-Rakhawah, Al-Ithbaq"
+        ],
+        answer: "Al-Hams, Ar-Rakhawah, Al-Isti'la"
+      },
+      {
+        text: "Yang bukan termasuk sifat huruf ب adalah ...",
+        points: 4,
+        options: ["Hams", "Syiddah", "Idzlaq", "Istifal"],
+        answer: "Hams"
+      },
+      {
+        text: "Menurut Ibnu Katsir, tartil adalah membaca dengan … dan … karena hal itu akan membantu pemahaman serta tadabbur terhadap Al-Qur'an.",
+        points: 4,
+        options: ["Baik, hati-hati", "Cepat, tartil", "Perlahan, hati-hati", "Tartil, baik"],
+        answer: "Perlahan, hati-hati"
+      },
+      {
+        text: "Salah dalam pengucapan lafaz sehingga merusak kaidah bacaan, baik merusak makna ataupun tidak—seperti berubahnya huruf atau harakat—merupakan kesalahan ...",
+        points: 4,
+        options: ["Tidak jelas", "Jelas", "Samar", "Hams"],
+        answer: "Jelas"
+      },
+      {
+        text: "Menurut bahasa, tajwid artinya ...",
+        points: 4,
+        options: ["Menghafalkan", "Mengeluarkan", "Melagukan", "Membaguskan"],
+        answer: "Membaguskan"
+      },
+      {
+        text: "Huruf yang memiliki 7 sifat adalah ...",
+        points: 4,
+        options: ["ض", "ش", "ل", "ر"],
+        answer: "ر"
+      },
+      {
+        text: "Pengucapan huruf yang disertai tersebarnya angin yang keluar dari dalam mulut adalah pengertian ...",
+        points: 4,
+        options: ["Hams", "Shafir", "Ishmat", "Tafasyi"],
+        answer: "Tafasyi"
+      },
+      {
+        text: "Ada berapa cara dalam membaca isti’adzah, basmalah, dan surat atau ayat?",
+        points: 4,
+        options: ["5", "4", "3", "2"],
+        answer: "4"
+      },
+      {
+        text: "Tujuan mempelajari ilmu tajwid adalah ...",
+        points: 4,
+        options: [
+          "Untuk menjaga lidah agar terhindar dari kesalahan dalam membaca Al-Qur'an",
+          "Membaguskan pengucapan",
+          "Mengerti tempat-tempat berhenti",
+          "Membaca dengan perlahan dan hati-hati"
+        ],
+        answer: "Untuk menjaga lidah agar terhindar dari kesalahan dalam membaca Al-Qur'an"
+      },
+      {
+        text: "Huruf yang keluar dari tenggorokan bagian atas adalah ...",
+        points: 4,
+        options: ["ق ك", "ه ع", "خ غ", "ء ح"],
+        answer: "خ غ"
+      },
+      {
+        text: "Mempertemukan ujung gigi seri depan atas dengan perut bibir bawah adalah makhraj dari ...",
+        points: 4,
+        options: ["ب", "م", "ف", "ت"],
+        answer: "ف"
+      },
+      {
+        text: "Menyentuhkan punggung ujung lidah ke ujung dua gigi seri atas merupakan cara mengucapkan huruf ...",
+        points: 4,
+        options: ["ر ن ل", "ت د ط", "ذ ظ ث", "س ز ص"],
+        answer: "ت د ط"
+      },
+      {
+        text: "Yang dimaksud dengan al-ithbaq adalah ...",
+        points: 4,
+        options: [
+          "Tertahannya suara ketika mengucapkannya",
+          "Melekatkan sebagian besar permukaan lidah ke langit-langit",
+          "Memanjangkan suara dari pangkal salah satu pinggir lidah sampai ujungnya",
+          "Terangkatnya pangkal lidah ke langit-langit"
+        ],
+        answer: "Melekatkan sebagian besar permukaan lidah ke langit-langit"
+      },
+      {
+        text: "Cara mengucapkan huruf-huruf yang mempunyai sifat isti’la adalah ...",
+        points: 4,
+        options: [
+          "Tertahannya suara ketika mengucapkannya",
+          "Melekatkan sebagian besar permukaan lidah ke langit-langit",
+          "Memanjangkan suara dari pangkal salah satu pinggir lidah sampai ujungnya",
+          "Terangkatnya pangkal lidah ke langit-langit saat mengucapkannya"
+        ],
+        answer: "Terangkatnya pangkal lidah ke langit-langit saat mengucapkannya"
+      },
+      {
+        text: "Huruf ى memiliki sifat-sifat huruf di bawah ini ...",
+        points: 4,
+        options: [
+          "Jahr, syiddah, istifal, infitah, idzlaq",
+          "Hams, rakhawah, istifal, infitah, ishmat",
+          "Hams, syiddah, istifal, infitah, idzlaq",
+          "Jahr, rakhawah, istifal, infitah, ishmat"
+        ],
+        answer: "Jahr, rakhawah, istifal, infitah, ishmat"
+      },
+      {
+        text: "Menyentuhkan punggung ujung lidah ke pangkal dua gigi seri atas merupakan tempat keluarnya huruf-huruf ....",
+        points: 4,
+        options: ["ج ش ي", "ت د ط", "ص ز س", "ل ن ر"],
+        answer: "ت د ط"
+      },
+      {
+        text: "Definisi ilmu tajwid menurut istilah adalah ...",
+        points: 4,
+        options: [
+          "Membaguskan pengucapan huruf",
+          "Memperhatikan hak dan mustahaq huruf",
+          "Memenuhi setiap huruf sesuai hak dan mustahaqnya",
+          "Mengeluarkan setiap huruf dari tempat keluarnya dengan memenuhi sifat-sifatnya dari segi hak dan mustahaq huruf"
+        ],
+        answer: "Mengeluarkan setiap huruf dari tempat keluarnya dengan memenuhi sifat-sifatnya dari segi hak dan mustahaq huruf"
+      },
+      {
+        text: "Sifat huruf yang tidak memiliki lawan kata ...",
+        points: 4,
+        options: [
+          "Rakhawah, Tawassuth, Syiddah",
+          "Qalqalah, Tawassuth, Syiddah",
+          "Qalqalah, Al-Isti’la, At-Takrir",
+          "Qalqalah, Istithalah, At-Takrir"
+        ],
+        answer: "Qalqalah, Istithalah, At-Takrir"
+      },
+      {
+        text: "Sifat-sifat huruf ض antara lain ...",
+        points: 4,
+        options: [
+          "Ithbaq – istithalah – syiddah – isti’la – ishmat",
+          "Ithbaq – istithalah – syiddah – isti’la – idzlaq",
+          "Ithbaq – istithalah – rakhawah – isti’la – idzlaq",
+          "Ithbaq – istithalah – rakhawah – isti’la – ishmat"
+        ],
+        answer: "Ithbaq – istithalah – rakhawah – isti’la – ishmat"
+      },
+      {
+        text: "Huruf yang keluar dari tenggorokan bagian bawah adalah ...",
+        points: 4,
+        options: ["ق ك", "ه ع", "خ غ", "ء ه"],
+        answer: "ء ه"
+      }
+    ];
+
+    const namaInput = document.getElementById("nama");
+    const questionsContainer = document.getElementById("questions-container");
+    const quizForm = document.getElementById("quiz-form");
+    const errorMsg = document.getElementById("error-msg");
+    const resultBox = document.getElementById("result-box");
+    const resultContent = document.getElementById("result-content");
+    const historyContainer = document.getElementById("history-container");
+    const refreshHistoryBtn = document.getElementById("refresh-history-btn");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    function capitalizeEachWord(str) {
+      return str.replace(/\S+/g, (word) =>
+        word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
+    function isSheetUrlConfigured() {
+      return Boolean(GOOGLE_SHEET_WEB_APP_URL) && !GOOGLE_SHEET_WEB_APP_URL.startsWith("GANTI_");
+    }
+
+    // `entries` dari Google Sheet berurutan dari terlama ke terbaru [lama, ..., terbaru].
+    // Saat dirender, di-reverse agar terbaru di atas dan nomornya ikut di-reverse (N, N-1, ..., 1).
+    function renderHistoryRows(entries) {
+      if (!Array.isArray(entries) || entries.length === 0) {
+        historyContainer.innerHTML = `<p class="empty-history">Belum ada peserta yang menyelesaikan ujian.</p>`;
+        return;
+      }
+
+      const total = entries.length;
+      const rowsHtml = entries
+        .slice()
+        .reverse()
+        .map((item, idxFromTop) => {
+          const reversedNo = total - idxFromTop;
+          return `
+            <tr>
+              <td class="col-no">${reversedNo}</td>
+              <td>${escapeHtml(item.nama)}</td>
+              <td>${escapeHtml(item.waktu)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      historyContainer.innerHTML = `
+        <div class="table-wrapper">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th class="col-no">No</th>
+                <th>Nama</th>
+                <th>Waktu Pengisian</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function fetchAndRenderHistory(optimisticEntry = null) {
+      if (!isSheetUrlConfigured()) {
+        historyContainer.innerHTML = `<p class="error-history">URL Web App Google Sheet belum diisi.</p>`;
+        return;
+      }
+
+      historyContainer.innerHTML = `<p class="empty-history">Memuat data peserta dari Google Sheet...</p>`;
+
+      try {
+        const sep = GOOGLE_SHEET_WEB_APP_URL.includes("?") ? "&" : "?";
+        const url = `${GOOGLE_SHEET_WEB_APP_URL}${sep}action=participants&_=${Date.now()}`;
+        const res = await fetch(url, { method: "GET", cache: "no-store" });
+        const data = await res.json();
+
+        if (data && data.status === "success" && Array.isArray(data.participants)) {
+          let list = data.participants;
+          // Jika baris baru belum sempat terbaca karena replikasi sesaat, tambahkan sementara di akhir list (akan muncul di paling atas saat di-reverse)
+          if (optimisticEntry) {
+            const alreadyPresent = list.some(
+              (p) => p.nama === optimisticEntry.nama && p.waktu === optimisticEntry.waktu
+            );
+            if (!alreadyPresent) {
+              list = [...list, optimisticEntry];
+            }
+          }
+          renderHistoryRows(list);
+        } else {
+          historyContainer.innerHTML = `<p class="error-history">Gagal memuat data peserta dari Google Sheet.</p>`;
+        }
+      } catch (err) {
+        historyContainer.innerHTML = `<p class="error-history">Gagal mengambil data dari Google Sheet: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    namaInput.addEventListener("input", () => {
+      const start = namaInput.selectionStart;
+      const end = namaInput.selectionEnd;
+      const formatted = capitalizeEachWord(namaInput.value);
+      if (namaInput.value !== formatted) {
+        namaInput.value = formatted;
+        namaInput.setSelectionRange(start, end);
+      }
+    });
+
+    function clearEvaluationStyles() {
+      document.querySelectorAll(".question-card").forEach((card) => {
+        card.classList.remove("correct-card", "wrong-card");
+      });
+      document.querySelectorAll(".option-item").forEach((item) => {
+        item.classList.remove("option-correct", "option-wrong");
+      });
+      document.querySelectorAll(".feedback-note").forEach((note) => {
+        note.textContent = "";
+        note.className = "feedback-note";
+      });
+    }
+
+    function renderQuestions() {
+      questionsContainer.innerHTML = questions.map((q, idx) => {
+        const qNum = idx + 1;
+        const optionsHtml = q.options.map((opt, optIdx) => {
+          const inputId = `q${qNum}_opt${optIdx}`;
+          return `
+            <label class="option-item" id="label_q${qNum}_opt${optIdx}" for="${inputId}">
+              <input type="radio" id="${inputId}" name="q${qNum}" value="${escapeHtml(opt)}" required />
+              <span>${escapeHtml(opt)}</span>
+            </label>
+          `;
+        }).join("");
+
+        return `
+          <div class="card question-card" id="card_q${qNum}">
+            <div class="question-header">
+              <div class="question-text">${qNum}. ${escapeHtml(q.text)}<span class="required-star">*</span></div>
+              <span class="points-badge">${q.points} poin</span>
+            </div>
+            <div class="options">${optionsHtml}</div>
+            <div class="feedback-note" id="feedback_q${qNum}"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function sendToGoogleSheet(payload) {
+      if (!isSheetUrlConfigured()) {
+        return {
+          ok: false,
+          message: "URL Web App Google Sheet belum diisi (masih menggunakan placeholder)."
+        };
+      }
+
+      try {
+        await fetch(GOOGLE_SHEET_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return {
+          ok: true,
+          message: "Hasil ujian telah dikirim"
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          message: "Gagal mengirim ke Google Sheet: " + err.message
+        };
+      }
+    }
+
+    quizForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nama = namaInput.value.trim();
+      if (!nama) {
+        errorMsg.classList.add("show");
+        namaInput.focus();
+        return;
+      }
+
+      clearEvaluationStyles();
+
+      let answeredCount = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let skor = 0;
+      let maxSkor = 0;
+      const details = [];
+
+      questions.forEach((q, idx) => {
+        const qNum = idx + 1;
+        maxSkor += q.points;
+
+        const selected = document.querySelector(`input[name="q${qNum}"]:checked`);
+        const cardEl = document.getElementById(`card_q${qNum}`);
+        const feedbackEl = document.getElementById(`feedback_q${qNum}`);
+
+        if (selected) {
+          answeredCount++;
+          const userAnswer = selected.value;
+          const isCorrect = userAnswer === q.answer;
+
+          q.options.forEach((opt, optIdx) => {
+            const labelEl = document.getElementById(`label_q${qNum}_opt${optIdx}`);
+            if (opt === q.answer) {
+              labelEl.classList.add("option-correct");
+            }
+            if (opt === userAnswer && !isCorrect) {
+              labelEl.classList.add("option-wrong");
+            }
+          });
+
+          if (isCorrect) {
+            correctCount++;
+            skor += q.points;
+            cardEl.classList.add("correct-card");
+            feedbackEl.textContent = `Benar (+${q.points} poin)`;
+            feedbackEl.className = "feedback-note correct";
+          } else {
+            wrongCount++;
+            cardEl.classList.add("wrong-card");
+            feedbackEl.textContent = `Salah — Jawaban benar: ${q.answer}`;
+            feedbackEl.className = "feedback-note wrong";
+          }
+
+          details.push({
+            no: qNum,
+            jawabanPeserta: userAnswer,
+            kunciJawaban: q.answer,
+            benar: isCorrect
+          });
+        }
+      });
+
+      if (answeredCount < questions.length) {
+        errorMsg.classList.add("show");
+        return;
+      }
+
+      errorMsg.classList.remove("show");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Mengirim...";
+
+      const waktu = new Date().toLocaleString("id-ID");
+
+      const payload = {
+        nama,
+        skor,
+        maxSkor,
+        benar: correctCount,
+        salah: wrongCount,
+        totalSoal: questions.length,
+        waktu,
+        details
+      };
+
+      const syncResult = await sendToGoogleSheet(payload);
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Kirim Jawaban";
+
+      resultContent.innerHTML = `
+        <p><strong>Nama Peserta:</strong> ${escapeHtml(nama)}</p>
+        <div class="score-highlight">Skor: ${skor} / ${maxSkor}</div>
+        <p>
+          <span style="color:#15803d;font-weight:bold;">Benar: ${correctCount}</span> &bull;
+          <span style="color:#b91c1c;font-weight:bold;">Salah: ${wrongCount}</span> &bull;
+          <span>Total Soal: ${questions.length}</span>
+        </p>
+        <div class="sync-status ${syncResult.ok ? "" : "error"}">${escapeHtml(syncResult.message)}</div>
+      `;
+
+      resultBox.classList.add("show");
+      resultBox.scrollIntoView({ behavior: "smooth" });
+
+      if (syncResult.ok) {
+        await fetchAndRenderHistory({ nama, waktu });
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      errorMsg.classList.remove("show");
+      resultBox.classList.remove("show");
+      resultContent.innerHTML = "";
+      clearEvaluationStyles();
+    });
+
+    refreshHistoryBtn.addEventListener("click", () => {
+      fetchAndRenderHistory();
+    });
+
+    renderQuestions();
+    fetchAndRenderHistory();
+  </script>
+</body>
+</html>
