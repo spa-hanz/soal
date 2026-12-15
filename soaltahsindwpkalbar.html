@@ -41,6 +41,36 @@
       color: #4b5563;
       font-size: 14px;
     }
+    .schedule-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+    .schedule-banner.closed {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+    .closed-card {
+      border-top-color: #dc2626;
+      text-align: center;
+      padding: 28px 20px;
+    }
+    .closed-card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: #b91c1c;
+    }
+    .closed-card p {
+      margin: 0;
+      color: #374151;
+      font-size: 14px;
+    }
     .field-group {
       margin-top: 14px;
     }
@@ -292,6 +322,9 @@
       font-size: 14px;
       margin: 0;
     }
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -299,8 +332,11 @@
     <div class="card header-card">
       <h1>UJIAN TULIS DWP KALBAR</h1>
       <p>Pilihlah jawaban yang benar!</p>
+      <div id="schedule-banner" class="schedule-banner">
+        Waktu Akses Ujian: 16.00 – 16.30
+      </div>
 
-      <div class="field-group">
+      <div id="nama-field-group" class="field-group">
         <label for="nama">Nama<span class="required-star">*</span></label>
         <input
           type="text"
@@ -311,6 +347,11 @@
           required
         />
       </div>
+    </div>
+
+    <div id="closed-notice" class="card closed-card hidden">
+      <h2>Ujian Belum / Tidak Dapat Diakses</h2>
+      <p>Halaman soal ujian hanya dibuka pada pukul <strong>16.00 – 16.30</strong>. Silakan kembali sesuai jadwal.</p>
     </div>
 
     <form id="quiz-form" class="container" style="gap: 16px;">
@@ -343,6 +384,10 @@
   <script>
     // Ganti URL di bawah ini dengan URL Web App Google Apps Script Anda
     const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwwydsiEasZT7nAjV_kCA-IcR73-mZwtGl1MjYIyNrJMkuU9ISXDccOj-xvWW6JTTob/exec";
+
+    // Rentang waktu akses: 16.00 sampai 16.30 (inklusif menit ke-30)
+    const START_MINUTES = 16 * 60;
+    const END_MINUTES = 16 * 60 + 30;
 
     const questions = [
       {
@@ -543,6 +588,9 @@
     ];
 
     const namaInput = document.getElementById("nama");
+    const namaFieldGroup = document.getElementById("nama-field-group");
+    const scheduleBanner = document.getElementById("schedule-banner");
+    const closedNotice = document.getElementById("closed-notice");
     const questionsContainer = document.getElementById("questions-container");
     const quizForm = document.getElementById("quiz-form");
     const errorMsg = document.getElementById("error-msg");
@@ -552,6 +600,37 @@
     const refreshHistoryBtn = document.getElementById("refresh-history-btn");
     const submitBtn = document.getElementById("submit-btn");
     const resetBtn = document.getElementById("reset-btn");
+
+    function isLocalTimeAllowed() {
+      const now = new Date();
+      const minutes = now.getHours() * 60 + now.getMinutes();
+      return minutes >= START_MINUTES && minutes <= END_MINUTES;
+    }
+
+    function applyAccessState(isOpen, reasonText = "") {
+      const nowStr = new Date().toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      if (isOpen) {
+        scheduleBanner.classList.remove("closed");
+        scheduleBanner.textContent = `Ujian sedang DIBUKA (Jadwal: 16.00 – 16.30 | Jam perangkat: ${nowStr})`;
+        namaFieldGroup.classList.remove("hidden");
+        namaInput.required = true;
+        quizForm.classList.remove("hidden");
+        closedNotice.classList.add("hidden");
+      } else {
+        scheduleBanner.classList.add("closed");
+        scheduleBanner.textContent =
+          reasonText ||
+          `Ujian DITUTUP — Hanya dapat diakses pada jam 16.00 – 16.30`;
+        namaFieldGroup.classList.add("hidden");
+        namaInput.required = false;
+        quizForm.classList.add("hidden");
+        closedNotice.classList.remove("hidden");
+      }
+    }
 
     function capitalizeEachWord(str) {
       return str.replace(/\S+/g, (word) =>
@@ -573,8 +652,6 @@
       return Boolean(GOOGLE_SHEET_WEB_APP_URL) && !GOOGLE_SHEET_WEB_APP_URL.startsWith("GANTI_");
     }
 
-    // `entries` dari Google Sheet berurutan dari terlama ke terbaru [lama, ..., terbaru].
-    // Saat dirender, di-reverse agar terbaru di atas dan nomornya ikut di-reverse (N, N-1, ..., 1).
     function renderHistoryRows(entries) {
       if (!Array.isArray(entries) || entries.length === 0) {
         historyContainer.innerHTML = `<p class="empty-history">Belum ada peserta yang menyelesaikan ujian.</p>`;
@@ -615,11 +692,11 @@
 
     async function fetchAndRenderHistory(optimisticEntry = null) {
       if (!isSheetUrlConfigured()) {
-        historyContainer.innerHTML = `<p class="error-history">URL Web App Google Sheet belum diisi.</p>`;
+        historyContainer.innerHTML = `<p class="error-history">URL Web App</p>`;
         return;
       }
 
-      historyContainer.innerHTML = `<p class="empty-history">Memuat data peserta dari Google Sheet...</p>`;
+      historyContainer.innerHTML = `<p class="empty-history">Memuat data peserta...</p>`;
 
       try {
         const sep = GOOGLE_SHEET_WEB_APP_URL.includes("?") ? "&" : "?";
@@ -627,9 +704,12 @@
         const res = await fetch(url, { method: "GET", cache: "no-store" });
         const data = await res.json();
 
-        if (data && data.status === "success" && Array.isArray(data.participants)) {
-          let list = data.participants;
-          // Jika baris baru belum sempat terbaca karena replikasi sesaat, tambahkan sementara di akhir list (akan muncul di paling atas saat di-reverse)
+        if (data && data.status === "success") {
+          // Utamakan status jam dari server Google Sheet jika tersedia; jika tidak, pakai jam lokal
+          const serverOpen = typeof data.isOpen === "boolean" ? data.isOpen : isLocalTimeAllowed();
+          applyAccessState(serverOpen);
+
+          let list = Array.isArray(data.participants) ? data.participants : [];
           if (optimisticEntry) {
             const alreadyPresent = list.some(
               (p) => p.nama === optimisticEntry.nama && p.waktu === optimisticEntry.waktu
@@ -640,10 +720,10 @@
           }
           renderHistoryRows(list);
         } else {
-          historyContainer.innerHTML = `<p class="error-history">Gagal memuat data peserta dari Google Sheet.</p>`;
+          historyContainer.innerHTML = `<p class="error-history">Gagal memuat data peserta.</p>`;
         }
       } catch (err) {
-        historyContainer.innerHTML = `<p class="error-history">Gagal mengambil data dari Google Sheet: ${escapeHtml(err.message)}</p>`;
+        historyContainer.innerHTML = `<p class="error-history">Gagal mengambil data: ${escapeHtml(err.message)}</p>`;
       }
     }
 
@@ -700,7 +780,7 @@
       if (!isSheetUrlConfigured()) {
         return {
           ok: false,
-          message: "URL Web App Google Sheet belum diisi (masih menggunakan placeholder)."
+          message: "URL Web App"
         };
       }
 
@@ -713,18 +793,24 @@
         });
         return {
           ok: true,
-          message: "Hasil ujian telah dikirim"
+          message: "Hasil ujian telah dikirim."
         };
       } catch (err) {
         return {
           ok: false,
-          message: "Gagal mengirim ke Google Sheet: " + err.message
+          message: "Gagal mengirim: " + err.message
         };
       }
     }
 
     quizForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+
+      if (!isLocalTimeAllowed()) {
+        applyAccessState(false);
+        return;
+      }
+
       const nama = namaInput.value.trim();
       if (!nama) {
         errorMsg.classList.add("show");
@@ -844,7 +930,15 @@
     });
 
     renderQuestions();
+    applyAccessState(isLocalTimeAllowed());
     fetchAndRenderHistory();
+
+    // Cek ulang status jam setiap 30 detik agar halaman otomatis menutup saat melewati 16.30
+    setInterval(() => {
+      if (!isLocalTimeAllowed()) {
+        applyAccessState(false);
+      }
+    }, 30000);
   </script>
 </body>
 </html>
